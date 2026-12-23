@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>رسالة نورا</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Cairo:wght@500;700&display=swap">
+<style>
+:root{--night:#120c29;--card:#fff8fb;--ink:#a3154d;--pink:#ff69b4;--red:#e8173f;--soft:#f6d5e5;color-scheme:dark}
+html,body{height:100%}
+body{margin:0;background:var(--night);color:var(--soft);font-family:Cairo,Tahoma,sans-serif}
+#hearts{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+#hearts span{position:absolute;top:-40px;animation:fall linear infinite;opacity:.8}
+@keyframes fall{to{transform:translateY(110vh)}}
+main{position:relative;box-sizing:border-box;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px 16px}
+.card{box-sizing:border-box;width:100%;max-width:560px;min-height:420px;background:var(--card);color:var(--ink);border:5px solid var(--pink);border-radius:28px;padding:32px 22px;display:flex;flex-direction:column;justify-content:center;text-align:center;box-shadow:0 0 50px #ff69b455}
+h1{font-family:'Aref Ruqaa',serif;font-size:2rem;margin:0 0 16px;line-height:1.6}
+p{white-space:pre-line;font-size:1.25rem;font-weight:700;line-height:2;margin:0;overflow-wrap:anywhere}
+.card.in{animation:in .5s ease}
+@keyframes in{from{opacity:.2;transform:translateY(14px)}}
+.nav{display:flex;gap:12px;align-items:center}
+button{font:700 1.1rem Cairo,Tahoma,sans-serif;border:0;border-radius:99px;padding:10px 26px;background:var(--red);color:#fff;cursor:pointer}
+button.back{background:transparent;color:var(--soft);border:2px solid var(--pink)}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#count{font-size:.95rem}
+@media (prefers-reduced-motion:reduce){#hearts span{animation:none;top:auto}.card.in{animation:none}}
+#lock{display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center}
+#pw{font:700 1.2rem Cairo,Tahoma,sans-serif;text-align:center;border:3px solid var(--pink);border-radius:99px;padding:10px 18px;width:220px}
+#app{display:contents}
+#app[hidden]{display:none}
+</style>
+</head>
+<body>
+<div id="hearts" aria-hidden="true"></div>
+<main dir="rtl">
+  <form id="lock"><h1>🔒 فيه رسالة ليكي</h1><input id="pw" type="password" placeholder="اكتبي الباسورد" autocomplete="off" aria-label="الباسورد"><button>افتحي ❤️</button><div id="err" role="alert"></div></form>
+  <div id="app" hidden>
+  <div class="card" id="card" aria-live="polite"><h1 id="t"></h1><p id="b"></p></div>
+  <div class="nav"><button class="back" id="prev">السابق</button><button id="next">التالي ◀</button></div>
+  <div id="count"></div>
+  </div>
+</main>
+<script>
+let pages=[];
+const SALT="kmWTFIkJ/qWLn7nQLw0b4g==",IV="ahMJm/tLsV84m5RU",DATA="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";
+let i=0;
+const $=id=>document.getElementById(id);
+function draw(){
+  $('t').textContent=pages[i].t; $('b').textContent=pages[i].b;
+  $('count').textContent=(i+1)+' / '+pages.length;
+  $('prev').style.visibility=i?'visible':'hidden';
+  $('next').textContent=i===pages.length-1?'من الأول ↻':'التالي ◀';
+  const c=$('card'); c.classList.remove('in'); void c.offsetWidth; c.classList.add('in');
+}
+$('next').onclick=()=>{i=(i+1)%pages.length;draw()};
+$('prev').onclick=()=>{if(i){i--;draw()}};
+const e=['💖','💕','💗','💓'];
+for(let k=0;k<35;k++){
+  const s=document.createElement('span'),d=8+Math.random()*10;
+  s.textContent=e[k%4];
+  s.style.cssText=`left:${Math.random()*95}%;font-size:${16+Math.random()*12}px;animation-duration:${d}s;animation-delay:-${Math.random()*d}s`;
+  $('hearts').appendChild(s);
+}
+const dec=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+$('lock').onsubmit=async ev=>{
+  ev.preventDefault();
+  const pw=$('pw').value.normalize('NFC').replace(/ى/g,'ي').replace(/\s+/g,' ').trim();
+  try{
+    const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:dec(SALT),iterations:300000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    const out=await crypto.subtle.decrypt({name:'AES-GCM',iv:dec(IV)},key,dec(DATA));
+    pages=JSON.parse(new TextDecoder().decode(out));
+    $('lock').remove(); $('app').hidden=false; draw();
+  }catch(x){$('err').textContent='الباسورد غلط، جربي تاني';}
+};
+</script>
+</body>
+</html>
